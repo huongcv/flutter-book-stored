@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../data/provider/auth_service_provider.dart';
+import '../notifiers/auth_notifier.dart'; // nếu bạn có provider này
+
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authRepo = ref.watch(authRepositoryProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('🏠 Home'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Đăng xuất',
+            onPressed: () async {
+              final confirm = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Xác nhận đăng xuất'),
+                  content: const Text('Bạn có chắc muốn đăng xuất không?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('Hủy'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: const Text('Đăng xuất'),
+                    ),
+                  ],
+                ),
+              );
+
+              if (confirm == true) {
+                // await authRepo.logout();
+                await ref.read(authNotifierProvider.notifier).logout();
+                // if (context.mounted) {
+                //   context.go('/login'); // chuyển về trang login
+                // }
+              }
+            },
+          ),
+        ],
+      ),
+      body: const Center(
+        child: Text('🏠 Home Screen', style: TextStyle(fontSize: 22)),
+      ),
+    );
+  }
+}
