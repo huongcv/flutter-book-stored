@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../../presentation/screens/home_screen.dart';
 import '../presentation/notifiers/app_notifier.dart';
 import '../presentation/screens/auth/login_new_screen.dart';
+import '../presentation/screens/books/book_list_screen.dart';
+import '../presentation/screens/books/book_detail_screen.dart';
+import '../presentation/screens/books/book_form_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Tạo một custom Listenable để GoRouter có thể refresh
@@ -36,6 +39,28 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreenOptimized()),
+      GoRoute(
+        path: '/books',
+        builder: (context, state) => const BookListScreen(),
+      ),
+      GoRoute(
+        path: '/books/create',
+        builder: (context, state) => const BookFormScreen(),
+      ),
+      GoRoute(
+        path: '/books/:id',
+        builder: (context, state) {
+          final id = int.parse(state.pathParameters['id']!);
+          return BookDetailScreen(bookId: id);
+        },
+      ),
+      GoRoute(
+        path: '/books/:id/edit',
+        builder: (context, state) {
+          final id = int.parse(state.pathParameters['id']!);
+          return BookFormScreen(bookId: id);
+        },
+      ),
     ],
   );
 });
