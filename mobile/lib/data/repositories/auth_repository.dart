@@ -27,8 +27,12 @@ class AuthRepository extends BaseRepository {
     );
     if (response.success && response.data != null) {
       final token = response.data?.token;
+      final refreshToken = response.data?.refreshToken;
       if (token != null) {
         await _secureStorage.write(key: 'token', value: token);
+        if (refreshToken != null) {
+          await _secureStorage.write(key: 'refresh_token', value: refreshToken);
+        }
         return;
       }
     }
@@ -44,6 +48,36 @@ class AuthRepository extends BaseRepository {
   Future<UserMobileDto?> getProfile() async {
     final response = await safeApiCall(() => _authService.getBoostrap());
     return response?.user;
+  }
+
+  Future<String?> refreshToken() async {
+    try {
+      final refreshToken = await _secureStorage.read(key: 'refresh_token');
+      if (refreshToken == null || refreshToken.isEmpty) {
+        return null;
+      }
+
+      final response = await safeApiCall(
+        () => _authService.refreshToken({'refresh_token': refreshToken}),
+      );
+
+      if (response.success && response.data != null) {
+        final newToken = response.data?.token;
+        final newRefreshToken = response.data?.refreshToken;
+
+        if (newToken != null) {
+          await _secureStorage.write(key: 'token', value: newToken);
+          if (newRefreshToken != null) {
+            await _secureStorage.write(
+                key: 'refresh_token', value: newRefreshToken);
+          }
+          return newToken;
+        }
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
   }
 
   Future<void> _clearToken() async {

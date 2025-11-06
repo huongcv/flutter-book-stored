@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../../data/provider/auth_service_provider.dart';
 import '../../../di/providers.dart';
 
 class AuthInterceptor extends Interceptor {
@@ -53,7 +54,12 @@ class AuthInterceptor extends Interceptor {
   }
 
   Future<String?> _refreshToken() async {
-    // TODO: Implement refresh token logic
-    return null;
+    try {
+      final authRepository = _ref.read(authRepositoryProvider);
+      final newToken = await authRepository.refreshToken();
+      return newToken;
+    } catch (e) {
+      return null;
+    }
   }
 }

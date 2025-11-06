@@ -22,7 +22,10 @@ class LoginOutputDto {
   @JsonKey(name: 'access_token')
   final String token;
 
-  LoginOutputDto(this.token);
+  @JsonKey(name: 'refresh_token')
+  final String? refreshToken;
+
+  LoginOutputDto(this.token, this.refreshToken);
 
   factory LoginOutputDto.fromJson(Map<String, dynamic> json) =>
       _$LoginOutputDtoFromJson(json);

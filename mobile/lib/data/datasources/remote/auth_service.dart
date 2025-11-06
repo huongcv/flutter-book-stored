@@ -18,6 +18,10 @@ abstract class AuthService {
   @POST('/api/auth/login')
   Future<BaseResponse<LoginOutputDto>> login(@Body() Map<String, dynamic> data);
 
+  @POST('/api/auth/refresh-token')
+  Future<BaseResponse<LoginOutputDto>> refreshToken(
+      @Body() Map<String, dynamic> data);
+
   @POST('/auth/logout')
   Future<BaseResponse> logout();
 
